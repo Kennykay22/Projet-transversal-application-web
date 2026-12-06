@@ -25,7 +25,13 @@ final class MissionController extends AbstractController
     #[Route('/new', name: 'app_mission_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
+        if (!$this->getUser()) {
+            $this->addFlash('warning', 'Vous devez vous connecter avant de créer une mission.');
+
+            return $this->redirectToRoute('app_login');
+        }
         $mission = new Mission();
+        
         $form = $this->createForm(MissionType::class, $mission);
         $form->handleRequest($request);
 
@@ -56,6 +62,11 @@ final class MissionController extends AbstractController
     #[Route('/{id}/edit', name: 'app_mission_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Mission $mission, EntityManagerInterface $entityManager): Response
     {
+        if ($mission->getAuteur() !== $this->getUser()) {
+            throw $this->createAccessDeniedException(
+                'Vous ne pouvez modifier que vos propres missions.'
+            );
+        }
         $form = $this->createForm(MissionType::class, $mission);
         $form->handleRequest($request);
 
@@ -74,6 +85,12 @@ final class MissionController extends AbstractController
     #[Route('/{id}', name: 'app_mission_delete', methods: ['POST'])]
     public function delete(Request $request, Mission $mission, EntityManagerInterface $entityManager): Response
     {
+        if (!$this->getUser() || $mission->getAuteur() !== $this->getUser()) {
+            throw $this->createAccessDeniedException(
+                'Vous ne pouvez supprimer que vos propres missions.'
+            );
+        }
+
         if ($this->isCsrfTokenValid('delete'.$mission->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($mission);
             $entityManager->flush();

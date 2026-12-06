@@ -25,6 +25,11 @@ final class CommentaireController extends AbstractController
     #[Route('/new', name: 'app_commentaire_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
+        if (!$this->getUser()) {
+            $this->addFlash('warning', 'Vous devez vous connecter avant d’ajouter un commentaire.');
+
+            return $this->redirectToRoute('app_login');
+    }
         $commentaire = new Commentaire();
         $form = $this->createForm(CommentaireType::class, $commentaire);
         $form->handleRequest($request);
@@ -56,6 +61,13 @@ final class CommentaireController extends AbstractController
     #[Route('/{id}/edit', name: 'app_commentaire_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Commentaire $commentaire, EntityManagerInterface $entityManager): Response
     {
+        if ($commentaire->getAuteur() !== $this->getUser()) {
+            throw $this->createAccessDeniedException(
+                'Vous ne pouvez modifier que vos propres commentaires.'
+            );
+    }
+
+    
         $form = $this->createForm(CommentaireType::class, $commentaire);
         $form->handleRequest($request);
 
@@ -74,6 +86,11 @@ final class CommentaireController extends AbstractController
     #[Route('/{id}', name: 'app_commentaire_delete', methods: ['POST'])]
     public function delete(Request $request, Commentaire $commentaire, EntityManagerInterface $entityManager): Response
     {
+        if ($commentaire->getAuteur() !== $this->getUser()) {
+            throw $this->createAccessDeniedException(
+                'Vous ne pouvez supprimer que vos propres commentaires.'
+            );
+        }
         if ($this->isCsrfTokenValid('delete'.$commentaire->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($commentaire);
             $entityManager->flush();
