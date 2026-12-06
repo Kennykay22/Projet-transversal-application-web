@@ -6,8 +6,27 @@ import './styles/app.css';
  * This file will be included onto the page via the importmap() Twig function,
  * which should already be in your base.html.twig.
  */
-import './styles/app.css';
 
+// part is used to Show recruitment field only for a Captain, so other roles cant 
+const roleSelect = document.querySelector('#mission_roleMission');
+const recruitsInput = document.querySelector('#mission_nombreRecrues');
+const recruitsField = recruitsInput?.closest('div');
+
+if (roleSelect && recruitsInput && recruitsField) {
+    const updateRecruitField = () => {
+        const isCaptain = roleSelect.value === 'capitaine';
+
+        recruitsField.hidden = !isCaptain;
+        recruitsInput.required = isCaptain;
+
+        if (!isCaptain) {
+            recruitsInput.value = '';
+        }
+    };
+
+    roleSelect.addEventListener('change', updateRecruitField);
+    updateRecruitField();
+}
 
 //image, API NASA 
 const nasaContainer = document.querySelector('#nasa-apod');

@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon profil - Orbit{% endblock %}
+
+{% block body %}
+    <h1>Mon profil</h1>
+
+    <section class="profile-card">
+        <h2>{{ app.user.pseudo }}</h2>
+        <p><strong>Email :</strong> {{ app.user.email }}</p>
+    </section>
+
+    <h2>Mes missions</h2>
+
+    {% for mission in app.user.missions %}
+        <article>
+            <h3>{{ mission.nom }}</h3>
+            <p>Destination : {{ mission.destination }}</p>
+            <p>Mon rôle : {{ mission.roleMission }}</p>
+
+            {% if mission.roleMission == 'capitaine' and mission.nombreRecrues %}
+                <p>Recrues recherchées : {{ mission.nombreRecrues }}</p>
+            {% endif %}
+
+            <a href="{{ path('app_mission_show', {'id': mission.id}) }}">
+                Voir la mission
+            </a>
+        </article>
+    {% else %}
+        <p>Vous n'avez pas encore créé de mission.</p>
+    {% endfor %}
+{% endblock %}

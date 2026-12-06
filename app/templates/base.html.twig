@@ -28,7 +28,9 @@
                 <a href="{{ path('app_mission_index') }}">Missions</a>
 
                 {% if app.user %}
-                    <span class="user-name">{{ app.user.pseudo }}</span>
+                    <a class="user-name" href="{{ path('app_profile') }}">
+                        {{ app.user.pseudo }}
+                    </a>
                     <a href="{{ path('app_logout') }}">Déconnexion</a>
                 {% else %}
                     <a href="{{ path('app_login') }}">Connexion</a>
@@ -39,8 +41,12 @@
     </header>
 
     <main class="site-main container">
-        {% block body %}{% endblock %}
-    </main>
+        {% for message in app.flashes('warning') %}
+            <p class="flash-warning">{{ message }}</p>
+        {% endfor %}
+
+    {% block body %}{% endblock %}
+</main>
 </body>
     
 </html>

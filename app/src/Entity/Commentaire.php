@@ -25,7 +25,7 @@ class Commentaire
     private ?User $auteur = null;
 
     #[ORM\ManyToOne(inversedBy: 'commentaires')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Mission $mission = null;
 
     public function getId(): ?int
